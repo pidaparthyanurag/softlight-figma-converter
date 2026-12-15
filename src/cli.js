@@ -8,7 +8,20 @@ const { getFigmaNode } = require("./api/figmaClient");
 const {
   convertFigmaNodeWrapperToUINode,
 } = require("./converter/nodeToModel");
-const { generateHtmlAndCss } = require("./converter/nodeToModel");
+const { generateHtmlAndCss } = require("./converter/modelToHtmlCss");
+
+function openInBrowser(filePath) {
+  if (process.env.NO_OPEN) return;
+  const cmd =
+    process.platform === "win32"
+      ? `start "" "${filePath}"`
+      : process.platform === "darwin"
+      ? `open "${filePath}"`
+      : `xdg-open "${filePath}"`;
+  exec(cmd, (err) => {
+    if (err) console.log("Open it manually:", filePath);
+  });
+}
 
 async function main() {
   const fileKey = process.argv[2];
@@ -48,7 +61,7 @@ async function main() {
     console.log("CSS:", cssPath);
 
     console.log("\n📂 Opening HTML output in browser...");
-    exec(`start "" "${htmlPath}"`);
+    openInBrowser(htmlPath);
   } catch (err) {
     console.error("❌ Error during generation pipeline.");
     if (err.response && err.response.data) {
